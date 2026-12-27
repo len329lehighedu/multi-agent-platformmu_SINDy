@@ -1,8 +1,10 @@
-"""Validation of uploaded CSV trajectories. Never raises; returns human-readable messages."""
+"""Validation of uploaded CSV trajectories and split settings. Never raises; returns messages."""
 import io
 
 import numpy as np
 import pandas as pd
+
+from engine.splits import check_split_settings as _check_split
 
 MAX_BYTES = 5 * 1024 * 1024
 MIN_ROWS = 100
@@ -72,3 +74,11 @@ def validate_upload(raw):
         return validate_dataframe(df)
     except Exception as exc:
         return None, "Could not read the upload: " + str(exc)
+
+
+def check_split_settings(segment_lengths, split_type, train_fraction, block_length, n_terms):
+    """Return (ok, message). Never raises; delegates to engine.splits.check_split_settings."""
+    try:
+        return _check_split(segment_lengths, split_type, train_fraction, block_length, n_terms)
+    except Exception as exc:
+        return False, "Could not check the split settings: " + str(exc)

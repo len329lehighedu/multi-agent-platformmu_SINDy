@@ -25,7 +25,7 @@ def member_seeds(base_seed, size):
 def member_rows(segments, rng, min_rows, block_fraction=0.05):
     """Draw one bootstrap member from training segments.
 
-    segments: list of (Theta, dX) pairs, one per segment, already computed per segment.
+    segments: list of (Theta, dX) pairs, one per training run, already computed per segment.
     With at least MIN_SEGMENTS segments, whole segments are drawn with replacement.
     Otherwise each segment is split into contiguous blocks of about block_fraction of its
     rows and blocks are drawn with replacement; a block never crosses a segment boundary.
@@ -64,7 +64,7 @@ def fit_ensemble(segments, library_names, threshold, ridge, size, seed, min_rows
     """Fit B bootstrap members and aggregate them.
 
     segments: list of (Theta, dX) per training segment (Theta columns follow library_names).
-    Returns a dict with inclusion (p, n), median_coef, p05_coef, p95_coef, std_coef (p, n),
+    Returns a dict with inclusion (p, n), median_coef, mean_coef, p05_coef, p95_coef, std_coef (p, n),
     n_valid, n_size, single_segment (bool), warning (str or None), robust (p, n) bool.
     Raises ValueError with a readable message if size is outside 5 to 100 or n_valid is 0.
     """
@@ -92,6 +92,7 @@ def fit_ensemble(segments, library_names, threshold, ridge, size, seed, min_rows
     C = np.stack(coefs, axis=0)
     inclusion = np.mean(C != 0.0, axis=0)
     median_coef = np.median(C, axis=0)
+    mean_coef = np.mean(C, axis=0)
     p05 = np.percentile(C, 5, axis=0)
     p95 = np.percentile(C, 95, axis=0)
     std = np.std(C, axis=0)
@@ -100,6 +101,6 @@ def fit_ensemble(segments, library_names, threshold, ridge, size, seed, min_rows
     if single:
         warning = ("Fewer than %d segments: ensemble uses contiguous block resampling and is "
                    "weaker than multi-trajectory data." % MIN_SEGMENTS)
-    return dict(inclusion=inclusion, median_coef=median_coef, p05_coef=p05, p95_coef=p95,
+    return dict(inclusion=inclusion, median_coef=median_coef, mean_coef=mean_coef, p05_coef=p05, p95_coef=p95,
                 std_coef=std, n_valid=n_valid, n_size=size, single_segment=single,
                 warning=warning, robust=inclusion >= float(cutoff), cutoff=float(cutoff))
