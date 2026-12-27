@@ -23,7 +23,7 @@ def build_app():
         TabPanel(child=ensemble_layout, title="E-SINDy"),
         TabPanel(child=test_layout, title="Test"),
         TabPanel(child=predict_layout, title="Predict"),
-    ])
+    ], sizing_mode="stretch_width")
 
     def on_active(attr, old, new):
         if new == 1:
